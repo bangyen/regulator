@@ -64,6 +64,45 @@ def test_markup_screen_is_the_collusion_index() -> None:
     assert markup_screen(np.full((5, 2), 47.5), MARKET) == pytest.approx(0.5)
 
 
+@pytest.mark.parametrize(
+    "env_kwargs",
+    [
+        {"marginal_cost": 40.0},  # costs above a third of the demand intercept
+        {"use_enhanced_market_shares": True},  # weakens price competition
+    ],
+)
+def test_markup_screen_rejects_nash_above_monopoly(
+    env_kwargs: dict[str, float | bool],
+) -> None:
+    np.random.seed(0)  # enhanced shares draw firm qualities from the global state
+    market = market_benchmarks(env_kwargs)
+
+    assert market.nash_price > market.monopoly_price
+    with pytest.raises(ValueError, match="Nash price below the monopoly price"):
+        markup_screen(np.full((5, 2), 60.0), market)
+
+
+def test_markup_screen_rejects_equal_benchmarks() -> None:
+    market = MarketBenchmarks(60.0, 60.0, 100 / 3, 100.0)
+
+    with pytest.raises(ValueError, match="Nash price below the monopoly price"):
+        markup_screen(np.full((5, 2), 60.0), market)
+
+
+def test_study_rejects_unusable_market_before_training(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def no_training(*args: object, **kwargs: object) -> None:
+        raise AssertionError("training started")
+
+    monkeypatch.setattr(
+        "regulator.experiments.screening.ProcessPoolExecutor", no_training
+    )
+
+    with pytest.raises(ValueError, match="Nash price below the monopoly price"):
+        run_study(env_kwargs={"marginal_cost": 40.0})
+
+
 def test_parallel_screen() -> None:
     prices = np.array([[40, 42], [40, 50], [50, 51], [30, 60]], float)
 

@@ -39,6 +39,25 @@ class MarketBenchmarks:
     marginal_cost: float
     demand_intercept: float
 
+    @property
+    def markup_span(self) -> float:
+        """
+        Distance from the Nash price to the monopoly price.
+
+        Raises ValueError unless the monopoly price is the higher one. With
+        high costs or weak price competition, competing firms already charge
+        at least the monopoly price, so a markup says nothing about collusion.
+        """
+        span = self.monopoly_price - self.nash_price
+        if span <= 0:
+            raise ValueError(
+                f"The markup screen needs a Nash price below the monopoly price, "
+                f"but this market has Nash {self.nash_price:.2f} and monopoly "
+                f"{self.monopoly_price:.2f}. Marginal cost may be too high or "
+                f"price competition too weak."
+            )
+        return span
+
 
 def market_benchmarks(
     env_kwargs: dict[str, Any] | None = None, grid_step: float = 0.25
@@ -99,9 +118,12 @@ def rigidity_screen(prices: np.ndarray, market: MarketBenchmarks) -> float:
 
 
 def markup_screen(prices: np.ndarray, market: MarketBenchmarks) -> float:
-    """Mean price position between Nash (0) and monopoly (1)."""
-    span = max(market.monopoly_price - market.nash_price, 1e-9)
-    return float((prices.mean() - market.nash_price) / span)
+    """
+    Mean price position between Nash (0) and monopoly (1).
+
+    Raises ValueError if the Nash price is not below the monopoly price.
+    """
+    return float((prices.mean() - market.nash_price) / market.markup_span)
 
 
 def parallel_screen(

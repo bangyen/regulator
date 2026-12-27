@@ -50,6 +50,9 @@ What this shows:
    catches every cartel type, including tacit Q-learning collusion. But its
    false-positive rate on myopic learners (5–25%) exceeds the 5% target,
    because learned "competitive" prices vary from one pair to the next.
+   It also needs a Nash price below the monopoly price, and raises an error
+   otherwise. That happens if marginal cost is above a third of the demand
+   intercept, or by default with `use_enhanced_market_shares`.
 4. **Punish-and-return is a weak signal.** The retaliation screen picks up
    some patient learners (8–18%) but at a similar rate to myopic ones.
 5. **The shipped rule-based regulator fines everyone.** It flags 100% of

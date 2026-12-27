@@ -190,9 +190,13 @@ def run_study(
         burn_in: Initial steps each screen ignores
         seed: Base seed
         env_kwargs: Extra CartelEnv arguments
+
+    Raises:
+        ValueError: If the market's Nash price is not below its monopoly price
     """
     env_kwargs = env_kwargs or {}
     market = market_benchmarks(env_kwargs)
+    _ = market.markup_span  # fail before training if the markup screen cannot work
 
     jobs = [(0.0, q_train_steps, seed + 1000 + k) for k in range(2 * q_pairs)]
     jobs += [(0.95, q_train_steps, seed + 2000 + k) for k in range(q_pairs)]

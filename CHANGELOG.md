@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format follows
   execution via nbmake, Dependabot.
 
 ### Fixed
+- The markup screen and `run_study` raise a `ValueError` when the market's Nash
+  price is not below its monopoly price. The screen used to divide by 1e-9 there
+  and return meaningless scores.
 - `create_regulator` ignored its config and always returned a default
   `Regulator`; `ml`, `enhanced` and `none` now do what they say.
 - `EnhancedRegulator` never applied its graduated fines.
